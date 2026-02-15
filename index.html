@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDQ-39 - Evaluación de Calidad de Vida</title>
+    <style>
+        :root { 
+            --azul-oscuro: #0a2558; 
+            --azul-medio: #1e56a0; 
+            --azul-claro: #d6e4f0;
+            --azul-intercalado: #f1f6fa;
+            --gris-fondo: #f9f9f9; 
+            --blanco: #ffffff;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Arial, sans-serif; 
+            background: var(--azul-claro); 
+            color: #333; 
+            margin: 0; 
+            padding: 20px; 
+        }
+
+        .container { 
+            max-width: 1000px; 
+            margin: auto; 
+            background: var(--blanco); 
+            padding: 30px; 
+            border-radius: 8px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15); 
+        }
+        
+        h1 { 
+            color: var(--azul-oscuro); 
+            text-align: center; 
+            margin-bottom: 25px; 
+            font-size: 2.2em; 
+            font-weight: 800;
+            border-bottom: 3px solid var(--azul-oscuro); 
+            padding-bottom: 10px;
+            text-transform: none;
+        }
+        
+        .datos-clinicos { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+            gap: 15px; 
+            background: var(--gris-fondo); 
+            padding: 20px; 
+            border: 1px solid var(--azul-claro); 
+            border-radius: 6px; 
+            margin-bottom: 30px; 
+        }
+
+        .field label { 
+            font-weight: bold; 
+            font-size: 0.9em; 
+            color: var(--azul-oscuro); 
+            display: block; 
+            margin-bottom: 5px; 
+        }
+
+        input, textarea { 
+            width: 100%; 
+            padding: 10px; 
+            border: 1px solid #ccc; 
+            border-radius: 4px; 
+            box-sizing: border-box; 
+            font-size: 1em;
+            background: var(--blanco);
+        }
+
+        .full-width { grid-column: 1 / -1; }
+        textarea { height: 60px; resize: none; }
+
+        .instrucciones {
+            background: var(--gris-fondo);
+            padding: 20px;
+            border: 1px solid var(--azul-claro);
+            border-radius: 6px;
+            margin-bottom: 25px;
+            font-weight: 600;
+            color: var(--azul-oscuro);
+            line-height: 1.4;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 100px;
+        }
+
+        /* CABECERA FIJA (STICKY) */
+        thead th {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background-color: var(--azul-oscuro);
+            color: white;
+            padding: 12px 5px;
+            font-size: 0.85em;
+            border: 1px solid #ddd;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        td {
+            padding: 12px;
+            border: 1px solid #eee;
+            text-align: center;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: var(--azul-intercalado);
+        }
+
+        .pregunta-text {
+            text-align: left;
+            width: 45%;
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+
+        .opcion-cell {
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .opcion-cell:hover {
+            background-color: var(--azul-claro) !important;
+        }
+
+        input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .barra-puntaje {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--azul-oscuro);
+            color: white;
+            padding: 15px 40px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            font-size: 1.2em;
+            font-weight: bold;
+            z-index: 1000;
+        }
+
+        .btn-imprimir {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: var(--azul-medio);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin-bottom: 50px;
+        }
+
+        @media print {
+            @page { size: portrait; margin: 0.5cm; }
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; border: none; width: 100%; max-width: 100%; padding: 0; }
+            h1 { font-size: 1.6em; margin-bottom: 10px; }
+            .btn-imprimir, .barra-puntaje, .instrucciones, #pdqTableMain { display: none !important; }
+            .datos-clinicos { padding: 10px; margin-bottom: 15px; gap: 5px; }
+            thead th { position: static; } /* Desactivar sticky en impresión */
+            .field label { font-size: 0.75em; }
+            input, textarea { padding: 4px; font-size: 0.85em; }
+            textarea { height: 35px; }
+            .print-only { display: block !important; }
+            h3 { font-size: 1em; margin: 10px 0 5px 0; }
+            .resumen-total {
+                border: 2px solid var(--azul-oscuro);
+                padding: 8px;
+                margin-top: 10px;
+                text-align: center;
+                font-size: 1.1em;
+                font-weight: bold;
+            }
+            .resumen-grid {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 2px 10px;
+                font-size: 0.65em;
+            }
+            .dim-table {
+                width: 100%;
+                margin-top: 5px;
+                font-size: 0.75em;
+            }
+            .dim-table td, .dim-table th { padding: 4px; }
+        }
+
+        .print-only { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Cuestionario de Calidad de Vida PDQ-39</h1>
+    
+    <div class="datos-clinicos">
+        <div class="field"><label>Paciente:</label><input type="text" id="nombre"></div>
+        <div class="field"><label>Fecha:</label><input type="date" id="fecha"></div>
+        <div class="field"><label>Diagnóstico:</label><input type="text" id="diagnostico"></div>
+        <div class="field"><label>Profesional:</label><input type="text" id="medico"></div>
+        <div class="field full-width"><label>Observaciones:</label><textarea id="obs"></textarea></div>
+    </div>
+
+    <div class="instrucciones">
+        Como consecuencia de la Enfermedad de Parkinson, ¿con qué frecuencia ha tenido durante el último mes los siguientes problemas o sentimientos?
+    </div>
+
+    <table id="pdqTableMain">
+        <thead>
+            <tr>
+                <th>Pregunta</th>
+                <th>Nunca (0)</th>
+                <th>Ocasionalmente (1)</th>
+                <th>A veces (2)</th>
+                <th>A menudo (3)</th>
+                <th>Siempre (4)</th>
+            </tr>
+        </thead>
+        <tbody id="mainTbody"></tbody>
+    </table>
+
+    <div class="print-only">
+        <h3 style="color: var(--azul-oscuro); border-bottom: 1px solid #ccc;">1. Resumen de Respuestas</h3>
+        <div id="resumenRespuestas" class="resumen-grid"></div>
+        
+        <h3 style="color: var(--azul-oscuro); border-bottom: 1px solid #ccc;">2. Resumen de Dimensiones</h3>
+        <table class="dim-table" style="border: 1px solid #eee; border-collapse: collapse;">
+            <thead>
+                <tr style="border-bottom: 1px solid #eee;">
+                    <th style="text-align: left;">Dimensión</th>
+                    <th>Puntaje Crudo</th>
+                    <th>Índice (%)</th>
+                </tr>
+            </thead>
+            <tbody id="dimTbody"></tbody>
+        </table>
+
+        <div class="resumen-total" id="printTotal">
+            VALOR TOTAL PDQ-39: 0 / 156
+        </div>
+    </div>
+
+    <button class="btn-imprimir" onclick="prepararYImprimir()">Imprimir Formulario / Guardar PDF</button>
+</div>
+
+<div class="barra-puntaje">
+    Puntaje Total: <span id="totalFlotante">0</span> / 156
+</div>
+
+<script>
+    const preguntas = [
+        "Dificultad para realizar las actividades de ocio que le gustaría hacer.",
+        "Dificultad para realizar tareas de la casa (por ejemplo, efectuar reparaciones, cocinar, ordenar cosas, decorar, limpieza,...)",
+        "Dificultad para cargar con paquetes o las bolsas de la compra.",
+        "Problemas para caminar una distancia de unos 750 metros.",
+        "Problemas para caminar unos 100 metros.",
+        "Problemas para dar una vuelta alrededor de casa con tanta facilidad como le gustaría.",
+        "Problemas para moverse en sitios públicos.",
+        "Necesidad de que alguien le acompañara cuando salía a la calle.",
+        "Sensación de miedo o preocupación por si se caía en público.",
+        "Permanecer confinado en casa más tiempo del que usted desearía.",
+        "Dificultades para su aseo personal.",
+        "Dificultades para vestirse solo.",
+        "Problemas para abotonarse la ropa o atarse los cordones de los zapatos.",
+        "Problemas para escribir con claridad.",
+        "Dificultad para cortar los alimentos.",
+        "Dificultades para sostener un vaso o una taza sin derramar el contenido.",
+        "Sensación de depresión.",
+        "Sensación soledad y aislamiento.",
+        "Sensación de estar lloroso o con ganas de llorar.",
+        "Sensación de enfado o amargura.",
+        "Sensación de ansiedad o nerviosismo.",
+        "Preocupación acerca de su futuro.",
+        "Tendencia a ocultar su Enfermedad de Parkinson a la gente.",
+        "Evitar situaciones que impliquen comer o beber en público.",
+        "Sentimiento de vergüenza en público debido a tener la Enfermedad de Parkinson.",
+        "Sentimiento de preocupación por la reacción de otras personas hacia usted.",
+        "Problemas en las relaciones personales con las personas íntimas.",
+        "Falta de apoyo de su esposo/a o pareja de la manera que usted necesitaba.",
+        "No ha recibido apoyo de sus familiares o amigos íntimos de la manera que usted necesitaba.",
+        "Quedarse inesperadamente dormido durante el día.",
+        "Problemas para concentrarse; por ejemplo, cuando lee o ve la televisión.",
+        "Sensación de que su memoria funciona mal.",
+        "Alucinaciones o pesadillas inquietantes.",
+        "Dificultad al hablar.",
+        "Incapacidad para comunicarse adecuadamente con la gente.",
+        "Sensación de que la gente le ignora.",
+        "Calambres musculares o espasmos dolorosos.",
+        "Molestias o dolores en las articulaciones o en el cuerpo.",
+        "Sensaciones desagradables de calor o frío."
+    ];
+
+    const dimensiones = [
+        { nombre: "Movilidad", indices: [0,1,2,3,4,5,6,7,8,9] },
+        { nombre: "Actividades Vida Diaria", indices: [10,11,12,13,14,15] },
+        { nombre: "Bienestar Emocional", indices: [16,17,18,19,20,21] },
+        { nombre: "Estigma", indices: [22,23,24,25] },
+        { nombre: "Apoyo Social", indices: [26,27,28] },
+        { nombre: "Cognición", indices: [29,30,31,32] },
+        { nombre: "Comunicación", indices: [33,34,35] },
+        { nombre: "Malestar Corporal", indices: [36,37,38] }
+    ];
+
+    const opcionesTexto = ["Nunca", "Ocasionalmente", "A veces", "A menudo", "Siempre"];
+
+    const mainTbody = document.getElementById('mainTbody');
+    preguntas.forEach((p, i) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td class="pregunta-text">${i+1}. ${p}</td>` + 
+            [0,1,2,3,4].map(v => `
+                <td class="opcion-cell" onclick="document.getElementsByName('p${i}')[${v}].checked=true; calcular();">
+                    <input type="radio" name="p${i}" value="${v}" onclick="event.stopPropagation(); calcular();">
+                </td>`).join('');
+        mainTbody.appendChild(row);
+    });
+
+    document.getElementById('fecha').valueAsDate = new Date();
+
+    function calcular() {
+        let total = 0;
+        document.querySelectorAll('input[type="radio"]:checked').forEach(r => total += parseInt(r.value));
+        document.getElementById('totalFlotante').innerText = total;
+        return total;
+    }
+
+    function prepararYImprimir() {
+        const total = calcular();
+        const resumenDiv = document.getElementById('resumenRespuestas');
+        resumenDiv.innerHTML = "";
+        preguntas.forEach((_, i) => {
+            const r = document.querySelector(`input[name="p${i}"]:checked`);
+            const val = r ? r.value : "-";
+            const texto = r ? opcionesTexto[val] : "S/R";
+            resumenDiv.innerHTML += `<div><strong>P${i+1}:</strong> ${val} pts (${texto})</div>`;
+        });
+
+        const dimTbody = document.getElementById('dimTbody');
+        dimTbody.innerHTML = "";
+        dimensiones.forEach(dim => {
+            let sum = 0;
+            dim.indices.forEach(idx => {
+                const r = document.querySelector(`input[name="p${idx}"]:checked`);
+                if(r) sum += parseInt(r.value);
+            });
+            const max = dim.indices.length * 4;
+            const porc = ((sum / max) * 100).toFixed(1);
+            dimTbody.innerHTML += `<tr><td style="border-bottom: 1px solid #eee;">${dim.nombre}</td><td style="text-align:center;border-bottom: 1px solid #eee;">${sum} / ${max}</td><td style="text-align:center;border-bottom: 1px solid #eee;">${porc}%</td></tr>`;
+        });
+
+        document.getElementById('printTotal').innerText = `VALOR TOTAL PDQ-39: ${total} / 156`;
+        window.print();
+    }
+</script>
+
+</body>
+</html>
